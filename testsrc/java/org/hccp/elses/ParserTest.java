@@ -96,4 +96,28 @@ public class ParserTest {
 	
 
     }
+
+
+        @Test
+    public void testParsingValidProgramsWithoutTrailingNewlineReportsNoError() {
+
+	String captured = null;
+	
+	PrintStream original = System.err;
+	ByteArrayOutputStream buf = new ByteArrayOutputStream();
+
+	System.setErr(new PrintStream(buf, true, StandardCharsets.UTF_8));
+
+	try {
+	    List<Token> tokens = new Scanner("AXIOM: F\nF -> F+F").scanTokens();
+	    Elses.parse(tokens);
+	    captured = buf.toString(StandardCharsets.UTF_8);
+	} finally {
+	    System.setErr(original);
+	}
+
+	assertFalse("stderr was: " + captured,  captured.contains("Error"));
+	
+
+    }
 }
