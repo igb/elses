@@ -1,11 +1,10 @@
 package org.hccp.elses;
 
 import org.junit.Test;
-
-
 import java.util.List;
-
 import static org.junit.Assert.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 
 public class ParserTest {
@@ -71,6 +70,30 @@ public class ParserTest {
 
         assertEquals("Expected 3 expressions.", 3, exprs.size());
         assertAxiom(exprs.get(0), "X");
+
+    }
+
+
+    @Test
+    public void testParsingValidProgramsReportsNoError() {
+
+	String captured = null;
+	
+	PrintStream original = System.err;
+	ByteArrayOutputStream buf = new ByteArrayOutputStream();
+
+	System.setErr(new PrintStream(buf, true, StandardCharsets.UTF_8));
+
+	try {
+	    List<Token> tokens = new Scanner("AXIOM: F\nF -> F+F\n").scanTokens();
+	    Elses.parse(tokens);
+	    captured = buf.toString(StandardCharsets.UTF_8);
+	} finally {
+	    System.setErr(original);
+	}
+
+	assertFalse("stderr was: " + captured,  captured.contains("Error"));
+	
 
     }
 }
